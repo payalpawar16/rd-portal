@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRDMS — Smart Recurring Deposit</title>
+<style>
+:root{
+  --navy:#0b2e4f;--navy-2:#082238;--teal:#0f7a6e;--gold:#d99b1f;--cream:#fbf6ec;
+  --ink:#14202b;--muted:#5c6b76;--line:#e1e6ea;--card:#fff;
+  --ok:#1b7a4b;--ok-bg:#e8f6ee;--warn:#8a5a00;--warn-bg:#fff4df;--bad:#b3261e;--bad-bg:#fdeceb;
+  --radius:14px;--shadow:0 2px 6px rgba(11,46,79,.06),0 10px 28px rgba(11,46,79,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+button,input,select{font-family:inherit}
+a{color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+
+/* ---- top bar ---- */
+.topbar{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:14px 26px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--gold)}
+.logo{display:flex;align-items:center;gap:10px;font-family:Georgia,serif;font-size:1.3rem}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#241800;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:"Segoe UI",sans-serif;font-size:.85rem}
+.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav button{background:transparent;border:0;color:#dfe9f1;padding:9px 14px;border-radius:8px;font-size:.92rem}
+.topnav button:hover{background:rgba(255,255,255,.1)}
+.topnav button.on{background:#fff;color:var(--navy);font-weight:700}
+.who{display:flex;align-items:center;gap:10px;font-size:.88rem;color:#dfe9f1}
+.who b{color:#fff}
+.btn{border:0;border-radius:8px;padding:10px 18px;font-weight:600;font-size:.92rem}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:#0b5f55}
+.btn.gold{background:var(--gold);color:#241800}
+.btn.gold:hover{background:#c08a16}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.danger{background:var(--bad-bg);color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:.82rem;border-radius:7px}
+.btn[disabled]{opacity:.5;cursor:default}
+
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700}
+.badge.active{background:var(--ok-bg);color:var(--ok)}
+.badge.matured{background:#e8eefc;color:#2a4fae}
+.badge.closed{background:#eee;color:#555}
+.badge.pending{background:var(--warn-bg);color:var(--warn)}
+.badge.pending-approval{background:var(--warn-bg);color:var(--warn)}
+.badge.success{background:var(--ok-bg);color:var(--ok)}
+.badge.failed{background:var(--bad-bg);color:var(--bad)}
+.badge.approved{background:var(--ok-bg);color:var(--ok)}
+.badge.rejected{background:var(--bad-bg);color:var(--bad)}
+
+/* ---- generic blocks ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.84rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:.93rem}
+.field small.err{color:var(--bad);display:block;margin-top:4px}
+.field.bad input,.field.bad select{border-color:var(--bad)}
+.note{background:#fff8ea;border:1px solid var(--gold);color:#5c4100;padding:10px 14px;border-radius:8px;font-size:.88rem;margin-bottom:18px}
+.banner{padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:.9rem}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.03em}
+tbody tr:hover{background:#faf8f2}
+.empty{text-align:center;color:var(--muted);padding:26px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{background:#fff;border:1px solid var(--line);padding:9px 16px;border-radius:999px;font-size:.88rem}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat small{display:block;color:var(--muted);margin-bottom:4px}
+.stat b{font-size:1.5rem}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;flex-wrap:wrap;gap:10px}
+.muted{color:var(--muted)}
+.hero{background:linear-gradient(135deg,var(--navy),#124a73);color:#fff;border-radius:var(--radius);padding:40px 32px;margin-bottom:26px}
+.hero h1{font-size:2rem;max-width:560px}
+.hero p{max-width:560px;color:#d7e6ef;margin-top:10px}
+.hero-cta{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.feature-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.feature-list li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:.9rem}
+.feature-list li b{display:block;color:var(--navy);margin-bottom:4px}
+.auth-wrap{max-width:460px;margin:30px auto}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.85rem}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.link-btn{background:none;border:0;color:var(--teal);text-decoration:underline;padding:0;font:inherit}
+.receipt{font-family:"Courier New",monospace;border:1px dashed var(--line);padding:18px;border-radius:10px;background:#fff}
+.receipt h3{font-family:inherit;text-align:center;margin-bottom:10px}
+.receipt .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #eee;font-size:.88rem}
+.receipt .row.total{font-weight:700;border-bottom:none;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(11,34,56,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal{background:#fff;border-radius:14px;padding:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.modal h2{margin-bottom:14px;font-size:1.1rem}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:absolute;top:0;left:0;width:100%;border:none}}
+@media(max-width:680px){.topbar{padding:12px 16px}.topnav{order:3;width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><span class="mark">RD</span> SRDMS</div>
+  <div class="topnav" id="topnav"></div>
+  <div class="who" id="who"></div>
+</div>
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+/* ============== fake backend (localStorage) ============== */
+const LS_KEY="srdms_db_v1", SESSION_KEY="srdms_session_v1";
+const RATE_DEFAULT=6.5, LATE_FEE_PER_DAY=50;
+const API_BASE="http://localhost:8080";
+
+/* ---- real backend calls (registration + login only, for now) ---- */
+async function apiRegister(body){
+  const r=await fetch(`${API_BASE}/save`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("This Aadhaar number or email may already be registered, or the server rejected the request.");
+  return r.json();
+}
+async function apiLogin(email,password){
+  const r=await fetch(`${API_BASE}/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+  if(!r.ok) throw new Error("Incorrect email or password.");
+  return r.json();
+}
+
+/* ---- real RD account endpoints ---- */
+async function apiCreateRd(body){
+  const r=await fetch(`${API_BASE}/rdaccount/create`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("Could not create the RD account. Check the backend console for details.");
+  return r.json();
+}
+async function apiListUserRd(rid){
+  const r=await fetch(`${API_BASE}/rdaccount/user/${rid}`);
+  if(!r.ok) throw new Error("Could not load RD accounts.");
+  return r.json();
+}
+async function apiListAllRd(){
+  const r=await fetch(`${API_BASE}/rdaccount/all`);
+  if(!r.ok) throw new Error("Could not load RD accounts.");
+  return r.json();
+}
+async function apiApproveRd(id){
+  const r=await fetch(`${API_BASE}/rdaccount/approve/${id}`,{method:"PUT"});
+  if(!r.ok) throw new Error("Could not approve this RD account.");
+  return r.json();
+}
+async function apiRejectRd(id){
+  const r=await fetch(`${API_BASE}/rdaccount/reject/${id}`,{method:"PUT"});
+  if(!r.ok) throw new Error("Could not reject this RD account.");
+  return r.json();
+}
+
+/* in-memory cache of the real RD accounts — refetched from the backend, not stored in localStorage */
+let backendRds=[], rdsLoadedForUser=null, rdsLoading=false, rdsError=null;
+async function loadMyRds(rid){
+  rdsLoading=true; render();
+  try{ backendRds=await apiListUserRd(rid); rdsLoadedForUser=rid; rdsError=null; }
+  catch(e){ rdsError=e.message; backendRds=[]; }
+  rdsLoading=false; render();
+}
+let adminRds=[], adminRdsLoaded=false, adminRdsLoading=false, adminRdsError=null;
+async function loadAdminRds(){
+  adminRdsLoading=true; render();
+  try{ adminRds=await apiListAllRd(); adminRdsLoaded=true; adminRdsError=null; }
+  catch(e){ adminRdsError=e.message; adminRds=[]; }
+  adminRdsLoading=false; render();
+}
+/* keep a local copy of the real backend user so the rest of this demo (RDs, admin's customer list) can reference it */
+function upsertLocalUser(backendUser){
+  const d=db();
+  const id=String(backendUser.rid);
+  let u=d.users.find(x=>x.id===id);
+  if(!u){ u={id,role:"customer",active:true}; d.users.push(u); }
+  u.name=backendUser.name; u.email=backendUser.email; u.mobile=u.mobile||""; u.address=backendUser.addr;
+  u.adharno=backendUser.adharno; u.password=backendUser.password;
+  save(d);
+  return u;
+}
+
+function seed(){
+  return {
+    users:[{id:"admin1",name:"Admin",email:"admin@rd.com",password:"admin123",role:"admin",mobile:"",address:"",active:true}],
+    rds:[], payments:[], maturityRequests:[], notifications:[], nextId:1
+  };
+}
+function db(){ let d=localStorage.getItem(LS_KEY); if(!d){ d=seed(); localStorage.setItem(LS_KEY,JSON.stringify(d)); } return JSON.parse(d); }
+function save(d){ localStorage.setItem(LS_KEY, JSON.stringify(d)); }
+function uid(d){ const id=d.nextId++; save(d); return id; }
+function session(){ const s=localStorage.getItem(SESSION_KEY); return s?JSON.parse(s):null; }
+function setSession(s){ s?localStorage.setItem(SESSION_KEY,JSON.stringify(s)):localStorage.removeItem(SESSION_KEY); }
+
+function addNotification(d,userId,text){ d.notifications.unshift({id:uid(d),userId,text,date:new Date().toISOString()}); save(d); }
+
+/* ---- RD maths ---- */
+function calcRD(monthly, ratePct, months){
+  const totalDeposit = monthly*months;
+  const interest = Math.round(monthly * months*(months+1)/2 * (ratePct/1200));
+  const maturityAmount = totalDeposit+interest;
+  return {totalDeposit, interest, maturityAmount};
+}
+function addMonths(dateStr,k){ const d=new Date(dateStr+"T00:00:00"); d.setMonth(d.getMonth()+k); return d; }
+function fmtDate(d){ if(typeof d==="string") d=new Date(d+"T00:00:00"); return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); }
+function inr(n){ return "₹"+Math.round(Number(n)).toLocaleString("en-IN"); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function nextDueInfo(rd){
+  const n = rd.installmentsPaid;
+  if(n>=rd.tenureMonths) return null;
+  const due = addMonths(rd.startDate, n);
+  return {installmentNo:n+1, due};
+}
+function refreshStatuses(d){
+  const today=new Date();
+  d.rds.forEach(rd=>{
+    if(rd.status==="ACTIVE" && rd.installmentsPaid>=rd.tenureMonths && new Date(rd.maturityDate+"T00:00:00")<=today){
+      rd.status="MATURED";
+    }
+  });
+  save(d);
+}
+
+/* ============== routing / state ============== */
+let route = location.hash.replace("#","") || "/home";
+window.addEventListener("hashchange", ()=>{ route = location.hash.replace("#","")||"/home"; render(); });
+function go(r){ location.hash = r; }
+
+function currentUser(){
+  const s=session(); if(!s) return null;
+  const d=db(); return d.users.find(u=>u.id===s.id) || null;
+}
+
+/* ============== top nav / who ============== */
+function renderChrome(){
+  const u=currentUser();
+  const nav=document.getElementById("topnav"), who=document.getElementById("who");
+  if(!u){
+    nav.innerHTML="";
+    ["/home","/login","/register","/admin-login"].forEach(r=>{
+      const label={ "/home":"Home","/login":"Customer Login","/register":"Register","/admin-login":"Admin" }[r];
+      const b=document.createElement("button"); b.textContent=label; b.className=route===r?"on":"";
+      b.onclick=()=>go(r); nav.appendChild(b);
+    });
+    who.innerHTML="";
+  } else if(u.role==="admin"){
+    nav.innerHTML="";
+    const b=document.createElement("button"); b.textContent="Admin Dashboard"; b.className="on"; nav.appendChild(b);
+    who.innerHTML=`<span>Signed in as <b>${esc(u.name)}</b></span>`;
+    const out=document.createElement("button"); out.className="btn ghost sm"; out.textContent="Log out";
+    out.onclick=()=>{ setSession(null); go("/home"); };
+    who.appendChild(out);
+  } else {
+    nav.innerHTML="";
+    const b=document.createElement("button"); b.textContent="My Dashboard"; b.className="on"; nav.appendChild(b);
+    who.innerHTML=`<span>Hello, <b>${esc(u.name)}</b></span>`;
+    const out=document.createElement("button"); out.className="btn ghost sm"; out.textContent="Log out";
+    out.onclick=()=>{ setSession(null); go("/home"); };
+    who.appendChild(out);
+  }
+}
+
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ============== render dispatcher ============== */
+function render(){
+  const d=db(); refreshStatuses(d);
+  const u=currentUser();
+  renderChrome();
+  const app=document.getElementById("app");
+
+  if(u && u.role==="customer" && !route.startsWith("/dashboard")) route="/dashboard";
+  if(u && u.role==="admin" && !route.startsWith("/admin") ) route="/admin";
+  if(!u && (route.startsWith("/dashboard")||route.startsWith("/admin"))) route="/login";
+
+  if(route==="/home") return renderHome(app);
+  if(route==="/login") return renderLogin(app);
+  if(route==="/register") return renderRegister(app);
+  if(route==="/admin-login") return renderAdminLogin(app);
+  if(route.startsWith("/dashboard")) return renderDashboard(app,u);
+  if(route.startsWith("/admin")) return renderAdmin(app,u);
+  app.innerHTML="<p>Not found.</p>";
+}
+
+/* ============== HOME ============== */
+function renderHome(app){
+  app.innerHTML=`
+    <div class="hero">
+      <h1>A recurring deposit built for people the big banks overlook.</h1>
+      <p>Save a fixed amount every month, earn interest on it, and borrow against what you've saved — with simple eligibility and no complex paperwork.</p>
+      <div class="hero-cta">
+        <button class="btn gold" id="goRegister">Open an RD account</button>
+        <button class="btn ghost" id="goLoginHero" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">I already have an account</button>
+      </div>
+    </div>
+    <ul class="feature-list">
+      <li><b>Minimum 12 months</b>Pay the same amount on a fixed date every month for at least a year.</li>
+      <li><b>₹50/day late fee</b>If a payment is missed, a day-wise fee applies until it's paid.</li>
+      <li><b>Loan against your RD</b>After 6 months of payments, borrow up to 10× your monthly amount with two guarantors.</li>
+      <li><b>No closing midway</b>The account runs its full term — plan around that before you start.</li>
+    </ul>
+    <div class="card" style="margin-top:24px">
+      <div class="section-title"><h2>RD calculator</h2><span class="muted">Try it without an account</span></div>
+      <div class="grid3">
+        <div class="field"><label>Monthly deposit (₹)</label><input id="cMonthly" type="number" min="1" value="2000"></div>
+        <div class="field"><label>Interest rate (% per year)</label><input id="cRate" type="number" step="0.1" value="${RATE_DEFAULT}"></div>
+        <div class="field"><label>Tenure (months)</label><input id="cMonths" type="number" min="6" value="12"></div>
+      </div>
+      <button class="btn primary" id="calcBtn">Calculate</button>
+      <div id="calcResult" style="margin-top:18px"></div>
+    </div>`;
+  document.getElementById("goRegister").onclick=()=>go("/register");
+  document.getElementById("goLoginHero").onclick=()=>go("/login");
+  document.getElementById("calcBtn").onclick=()=>{
+    const monthly=Number(document.getElementById("cMonthly").value)||0;
+    const rate=Number(document.getElementById("cRate").value)||0;
+    const months=Number(document.getElementById("cMonths").value)||0;
+    const r=calcRD(monthly,rate,months);
+    document.getElementById("calcResult").innerHTML=`
+      <div class="grid3">
+        <div class="stat"><small>Total deposit</small><b>${inr(r.totalDeposit)}</b></div>
+        <div class="stat"><small>Interest earned</small><b>${inr(r.interest)}</b></div>
+        <div class="stat"><small>Maturity amount</small><b style="color:var(--teal)">${inr(r.maturityAmount)}</b></div>
+      </div>`;
+  };
+}
+
+/* ============== REGISTER (now a real /save call) ============== */
+function renderRegister(app){
+  app.innerHTML=`
+    <div class="auth-wrap card">
+      <h2 style="margin-bottom:18px">Create your account</h2>
+      <div id="regErr"></div>
+      <div class="field"><label>Full name</label><input id="rName"></div>
+      <div class="field"><label>Email</label><input id="rEmail" type="email"></div>
+      <div class="field"><label>Aadhaar number</label><input id="rAdhar" inputmode="numeric" maxlength="12"></div>
+      <div class="field"><label>Address</label><input id="rAddr"></div>
+      <div class="field"><label>Password</label><input id="rPass" type="password"></div>
+      <button class="btn primary" id="regBtn" style="width:100%">Register</button>
+      <p style="margin-top:14px;font-size:.88rem" class="muted">Already registered? <button class="link-btn" id="toLogin">Log in</button></p>
+    </div>`;
+  document.getElementById("toLogin").onclick=()=>go("/login");
+  document.getElementById("regBtn").onclick=async ()=>{
+    const name=document.getElementById("rName").value.trim();
+    const email=document.getElementById("rEmail").value.trim().toLowerCase();
+    const adharno=document.getElementById("rAdhar").value.trim();
+    const addr=document.getElementById("rAddr").value.trim();
+    const pass=document.getElementById("rPass").value;
+    const errBox=document.getElementById("regErr"), btn=document.getElementById("regBtn");
+    if(!name||!email||!/^\d{12}$/.test(adharno)||!addr||!pass){
+      errBox.innerHTML=`<div class="banner bad">Fill in every field — Aadhaar must be 12 digits.</div>`; return;
+    }
+    btn.disabled=true; btn.textContent="Creating account…";
+    try{
+      const backendUser=await apiRegister({name,email,password:pass,addr,adharno,agree:true});
+      const u=upsertLocalUser(backendUser);
+      const d=db(); addNotification(d,u.id,"Welcome! Your account was created successfully.");
+      setSession({id:u.id});
+      go("/dashboard");
+    }catch(err){
+      errBox.innerHTML=`<div class="banner bad">${esc(err.message)}</div>`;
+      btn.disabled=false; btn.textContent="Register";
+    }
+  };
+}
+
+/* ============== LOGIN (customer, now a real /login call) ============== */
+function renderLogin(app){
+  app.innerHTML=`
+    <div class="auth-wrap card">
+      <h2 style="margin-bottom:18px">Customer login</h2>
+      <div id="logErr"></div>
+      <div class="field"><label>Email</label><input id="lEmail" type="email"></div>
+      <div class="field"><label>Password</label><input id="lPass" type="password"></div>
+      <button class="btn primary" id="logBtn" style="width:100%">Log in</button>
+      <p style="margin-top:14px;font-size:.88rem" class="muted">New here? <button class="link-btn" id="toReg">Create an account</button></p>
+    </div>`;
+  document.getElementById("toReg").onclick=()=>go("/register");
+  document.getElementById("logBtn").onclick=async ()=>{
+    const email=document.getElementById("lEmail").value.trim().toLowerCase();
+    const pass=document.getElementById("lPass").value;
+    const errBox=document.getElementById("logErr"), btn=document.getElementById("logBtn");
+    if(!email||!pass){ errBox.innerHTML=`<div class="banner bad">Enter your email and password.</div>`; return; }
+    btn.disabled=true; btn.textContent="Logging in…";
+    try{
+      const backendUser=await apiLogin(email,pass);
+      const u=upsertLocalUser(backendUser);
+      if(u.active===false){ errBox.innerHTML=`<div class="banner bad">This account has been deactivated. Contact support.</div>`; btn.disabled=false; btn.textContent="Log in"; return; }
+      setSession({id:u.id});
+      go("/dashboard");
+    }catch(err){
+      errBox.innerHTML=`<div class="banner bad">${esc(err.message)}</div>`;
+      btn.disabled=false; btn.textContent="Log in";
+    }
+  };
+}
+
+/* ============== ADMIN LOGIN ============== */
+function renderAdminLogin(app){
+  app.innerHTML=`
+    <div class="auth-wrap card">
+      <h2 style="margin-bottom:6px">Admin login</h2>
+      <p class="muted" style="margin-bottom:18px;font-size:.86rem">Demo credentials: admin@rd.com / admin123</p>
+      <div id="aErr"></div>
+      <div class="field"><label>Email</label><input id="aEmail" type="email" value="admin@rd.com"></div>
+      <div class="field"><label>Password</label><input id="aPass" type="password" value="admin123"></div>
+      <button class="btn primary" style="width:100%" id="aBtn">Log in</button>
+    </div>`;
+  document.getElementById("aBtn").onclick=()=>{
+    const email=document.getElementById("aEmail").value.trim().toLowerCase();
+    const pass=document.getElementById("aPass").value;
+    const d=db();
+    const u=d.users.find(x=>x.email===email && x.role==="admin");
+    if(!u||u.password!==pass){ document.getElementById("aErr").innerHTML=`<div class="banner bad">Incorrect email or password.</div>`; return; }
+    setSession({id:u.id}); go("/admin");
+  };
+}
+
+/* ============== CUSTOMER DASHBOARD ============== */
+let dashTab="overview", selectedRdId=null;
+function renderDashboard(app,u){
+  const d=db();
+  if(rdsLoadedForUser!==u.id && !rdsLoading){ loadMyRds(u.id); }
+  const myRds=backendRds; // real RD accounts from the backend
+  const myNotifs=d.notifications.filter(n=>n.userId===u.id).slice(0,8);
+
+  app.innerHTML=`
+    <div class="tabs" id="dashTabs"></div>
+    <div id="dashBody"></div>`;
+  const tabs=[["overview","Overview"],["create","Create RD"],["myrds","My RDs"],["passbook","Passbook"],["notifs","Notifications"]];
+  const tabBar=document.getElementById("dashTabs");
+  tabs.forEach(([key,label])=>{
+    const b=document.createElement("button"); b.textContent=label; b.className=dashTab===key?"on":"";
+    b.onclick=()=>{ dashTab=key; render(); };
+    tabBar.appendChild(b);
+  });
+
+  const body=document.getElementById("dashBody");
+
+  if(dashTab==="overview"){
+    const activeCount=myRds.filter(r=>r.status==="ACTIVE").length;
+    const totalSaved=myRds.reduce((s,r)=>s+r.totalPaid,0);
+    const dueSoon = myRds.filter(r=>r.status==="ACTIVE").map(r=>({r,next:nextDueInfo(r)})).filter(x=>x.next);
+    let reminders="";
+    dueSoon.forEach(({r,next})=>{
+      const days=Math.ceil((next.due-new Date())/86400000);
+      if(days<0) reminders+=`<div class="banner bad">Payment overdue for ${esc(r.acctNo)} since ${fmtDate(next.due)} — a late fee of ${inr(LATE_FEE_PER_DAY)}/day applies.</div>`;
+      else if(days<=5) reminders+=`<div class="banner warn">Installment ${next.installmentNo} for ${esc(r.acctNo)} is due ${fmtDate(next.due)}.</div>`;
+    });
+    body.innerHTML=`
+      ${reminders}
+      <div class="grid3" style="margin-bottom:20px">
+        <div class="stat"><small>Active RDs</small><b>${activeCount}</b></div>
+        <div class="stat"><small>Total deposited</small><b>${inr(totalSaved)}</b></div>
+        <div class="stat"><small>Total RD accounts</small><b>${myRds.length}</b></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Recent activity</h3>
+        ${myNotifs.length? myNotifs.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem">${esc(n.text)} <span class="muted">· ${fmtDate(n.date.slice(0,10))}</span></div>`).join("") : '<p class="empty">No activity yet. Create your first RD to get started.</p>'}
+      </div>`;
+  }
+
+  if(dashTab==="create"){
+    body.innerHTML=`
+      <div class="card" style="max-width:640px">
+        <h3 style="margin-bottom:16px">Create a new RD account</h3>
+        <div class="grid2">
+          <div class="field"><label>Monthly deposit (₹)</label><input id="nMonthly" type="number" min="1" value="1000"></div>
+          <div class="field"><label>Interest rate (% per year)</label><input id="nRate" type="number" step="0.1" value="${RATE_DEFAULT}"></div>
+          <div class="field"><label>Tenure (months)</label><input id="nMonths" type="number" min="12" value="12"></div>
+          <div class="field"><label>Start date</label><input id="nStart" type="date" value="${todayISO()}"></div>
+        </div>
+        <button class="btn ghost" id="previewBtn">Calculate</button>
+        <div id="preview" style="margin:16px 0"></div>
+        <button class="btn primary" id="confirmBtn" disabled>Confirm &amp; create RD</button>
+      </div>`;
+    let preview=null;
+    document.getElementById("previewBtn").onclick=()=>{
+      const monthly=Number(document.getElementById("nMonthly").value)||0;
+      const rate=Number(document.getElementById("nRate").value)||0;
+      const months=Math.max(12,Number(document.getElementById("nMonths").value)||12);
+      const start=document.getElementById("nStart").value||todayISO();
+      const r=calcRD(monthly,rate,months);
+      const maturity=addMonths(start,months);
+      preview={monthly,rate,months,start,...r,maturityDate:maturity.toISOString().slice(0,10)};
+      document.getElementById("preview").innerHTML=`
+        <div class="grid3">
+          <div class="stat"><small>Total deposit</small><b>${inr(r.totalDeposit)}</b></div>
+          <div class="stat"><small>Interest</small><b>${inr(r.interest)}</b></div>
+          <div class="stat"><small>Maturity amount</small><b style="color:var(--teal)">${inr(r.maturityAmount)}</b></div>
+        </div>
+        <p class="muted" style="margin-top:10px">Matures on ${fmtDate(preview.maturityDate)}.</p>`;
+      document.getElementById("confirmBtn").disabled=false;
+    };
+    document.getElementById("confirmBtn").onclick=async ()=>{
+      if(!preview) return;
+      const btn=document.getElementById("confirmBtn"); btn.disabled=true; btn.textContent="Creating…";
+      try{
+        const created=await apiCreateRd({userRid:Number(u.id),monthly:preview.monthly,rate:preview.rate,tenureMonths:preview.months,startDate:preview.start});
+        const dd=db(); addNotification(dd,u.id,`RD account ${created.acctNo} created and sent for admin approval.`);
+        await loadMyRds(u.id);
+        dashTab="myrds"; render();
+      }catch(err){
+        document.getElementById("preview").insertAdjacentHTML("afterend",`<div class="banner bad">${esc(err.message)}</div>`);
+        btn.disabled=false; btn.textContent="Confirm & create RD";
+      }
+    };
+  }
+
+  if(dashTab==="myrds"){
+    body.innerHTML=`
+      ${rdsLoading?'<p class="muted">Loading your RD accounts…</p>':""}
+      ${rdsError?`<div class="banner bad">${esc(rdsError)} — is the backend running?</div>`:""}
+      <div class="table-wrap card">
+        <table>
+          <thead><tr><th>Account</th><th>Monthly</th><th>Rate</th><th>Tenure</th><th>Paid</th><th>Maturity amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          ${myRds.length?myRds.map(r=>`
+            <tr>
+              <td>${esc(r.acctNo)}</td><td>${inr(r.monthly)}</td><td>${r.rate}%</td><td>${r.tenureMonths} mo</td>
+              <td>${r.installmentsPaid}/${r.tenureMonths}</td><td>${inr(r.maturityAmount)}</td>
+              <td><span class="badge ${r.status.toLowerCase().replace('_','-')}">${r.status.replace('_',' ')}</span></td>
+              <td><button class="btn ghost sm" data-id="${r.id}">Open passbook</button></td>
+            </tr>`).join(""):(rdsLoading?"":`<tr><td colspan="8" class="empty">No RD accounts yet.</td></tr>`)}
+          </tbody>
+        </table>
+      </div>`;
+    body.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{ selectedRdId=Number(b.dataset.id); dashTab="passbook"; render(); });
+  }
+
+  if(dashTab==="passbook"){
+    if(rdsLoading){ body.innerHTML=`<p class="muted">Loading…</p>`; return; }
+    if(!selectedRdId && myRds.length) selectedRdId=myRds[0].id;
+    const rd=myRds.find(r=>r.id===selectedRdId);
+    if(!rd){ body.innerHTML=`<p class="empty">Create an RD first to see its passbook.</p>`; return; }
+    const myPayments=d.payments.filter(p=>p.rdId===rd.id).sort((a,b)=>a.installmentNo-b.installmentNo);
+    const next=nextDueInfo(rd);
+    let payAction="";
+    if(rd.status==="PENDING_APPROVAL"){
+      payAction=`<div class="banner warn">This RD is waiting for admin approval. You'll be able to pay installments once it's approved.</div>`;
+    } else if(rd.status==="REJECTED"){
+      payAction=`<div class="banner bad">This RD account was rejected by the admin.</div>`;
+    } else if(next && rd.status==="ACTIVE"){
+      const days=Math.ceil((new Date()-next.due)/86400000);
+      const late=Math.max(0,days);
+      const fee=late*LATE_FEE_PER_DAY;
+      payAction=`
+        <div class="card" style="margin-bottom:18px">
+          <div class="section-title"><h3>Installment ${next.installmentNo} of ${rd.tenureMonths}</h3><span class="muted">Due ${fmtDate(next.due)}</span></div>
+          ${late>0?`<div class="banner bad">This payment is ${late} day(s) late. A fee of ${inr(fee)} applies.</div>`:""}
+          <p>Amount due: <b>${inr(rd.monthly+fee)}</b>${fee>0?` (${inr(rd.monthly)} installment + ${inr(fee)} late fee)`:""}</p>
+          <button class="btn primary" id="payBtn">Pay now</button>
+        </div>`;
+    } else if(rd.status!=="CLOSED"){
+      const req=d.maturityRequests.find(m=>m.rdId===rd.id);
+      if(!req){
+        payAction=`<div class="card" style="margin-bottom:18px"><h3>All installments complete</h3><p>Your RD is ready for maturity processing.</p><button class="btn gold" id="reqMaturity">Request maturity</button></div>`;
+      } else if(req.status==="PENDING"){
+        payAction=`<div class="banner warn">Maturity request submitted on ${fmtDate(req.requestedDate)}. Awaiting admin review.</div>`;
+      } else if(req.status==="REJECTED"){
+        payAction=`<div class="banner bad">Your maturity request was rejected. You can submit it again.</div><button class="btn gold" id="reqMaturity">Request maturity again</button>`;
+      }
+    } else {
+      payAction=`<div class="banner ok">This RD has matured and been closed. Payout of ${inr(rd.maturityAmount)} processed.</div>`;
+    }
+
+    body.innerHTML=`
+      <div class="section-title">
+        <h3>${esc(rd.acctNo)} <span class="badge ${rd.status.toLowerCase()}">${rd.status}</span></h3>
+        <select id="rdSwitch">${myRds.map(r=>`<option value="${r.id}" ${r.id===rd.id?"selected":""}>${esc(r.acctNo)}</option>`).join("")}</select>
+      </div>
+      ${payAction}
+      <div class="table-wrap card">
+        <table>
+          <thead><tr><th>#</th><th>Due date</th><th>Paid on</th><th>Amount</th><th>Late fee</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          ${myPayments.length?myPayments.map(p=>`
+            <tr>
+              <td>${p.installmentNo}</td><td>${fmtDate(p.dueDate)}</td><td>${fmtDate(p.paidDate)}</td>
+              <td>${inr(p.amount)}</td><td>${inr(p.lateFee)}</td><td>${inr(p.total)}</td>
+              <td><span class="badge ${p.status.toLowerCase()}">${p.status}</span></td>
+              <td><button class="btn ghost sm" data-r="${p.id}">Receipt</button></td>
+            </tr>`).join(""):`<tr><td colspan="8" class="empty">No payments recorded yet.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+    document.getElementById("rdSwitch").onchange=(e)=>{ selectedRdId=Number(e.target.value); render(); };
+    const payBtn=document.getElementById("payBtn");
+    if(payBtn) payBtn.onclick=()=>{
+      // NOTE: the backend has no "record a payment" endpoint yet, so this still only updates
+      // the in-memory copy of the RD, not the rd_account row in Postgres. That's the next module to build.
+      const dd=db();
+      const r=backendRds.find(x=>x.id===rd.id);
+      const n=nextDueInfo(r);
+      const days=Math.max(0,Math.ceil((new Date()-n.due)/86400000));
+      const fee=days*LATE_FEE_PER_DAY;
+      const pay={id:"p"+uid(dd), rdId:r.id, installmentNo:n.installmentNo, dueDate:n.due.toISOString().slice(0,10),
+        paidDate:todayISO(), amount:r.monthly, lateFee:fee, total:r.monthly+fee, status:"SUCCESS"};
+      dd.payments.push(pay);
+      r.installmentsPaid++; r.totalPaid+=pay.total;
+      save(dd);
+      addNotification(dd,u.id,`Payment of ${inr(pay.total)} received for ${r.acctNo} (installment ${n.installmentNo}). Receipt emailed.`);
+      render();
+    };
+    const reqBtn=document.getElementById("reqMaturity");
+    if(reqBtn) reqBtn.onclick=()=>{
+      const dd=db();
+      let req=dd.maturityRequests.find(m=>m.rdId===rd.id);
+      if(req){ req.status="PENDING"; req.requestedDate=todayISO(); } else { dd.maturityRequests.push({id:"m"+uid(dd),rdId:rd.id,status:"PENDING",requestedDate:todayISO()}); }
+      save(dd);
+      addNotification(dd,u.id,`Maturity requested for ${rd.acctNo}. Awaiting admin approval.`);
+      render();
+    };
+    body.querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>showReceipt(b.dataset.r,rd,u));
+  }
+
+  if(dashTab==="notifs"){
+    const all=d.notifications.filter(n=>n.userId===u.id);
+    body.innerHTML=`<div class="card">${all.length?all.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem">${esc(n.text)}<br><span class="muted" style="font-size:.78rem">${fmtDate(n.date.slice(0,10))}</span></div>`).join(""):'<p class="empty">No notifications yet.</p>'}</div>`;
+  }
+}
+
+function showReceipt(paymentId, rd, u){
+  const d=db();
+  const p=d.payments.find(x=>x.id===paymentId);
+  if(!p) return;
+  const root=document.getElementById("modalRoot");
+  root.innerHTML=`
+    <div class="modal-bg" id="mBg">
+      <div class="modal">
+        <div class="receipt" id="printArea">
+          <h3>Payment Receipt</h3>
+          <div class="row"><span>Receipt No.</span><span>RCPT-${p.id.toUpperCase()}</span></div>
+          <div class="row"><span>Customer</span><span>${esc(u.name)}</span></div>
+          <div class="row"><span>RD Account No.</span><span>${esc(rd.acctNo)}</span></div>
+          <div class="row"><span>Payment Date</span><span>${fmtDate(p.paidDate)}</span></div>
+          <div class="row"><span>Installment No.</span><span>${p.installmentNo} / ${rd.tenureMonths}</span></div>
+          <div class="row"><span>Installment Amount</span><span>${inr(p.amount)}</span></div>
+          <div class="row"><span>Late Fee</span><span>${inr(p.lateFee)}</span></div>
+          <div class="row total"><span>Total Amount</span><span>${inr(p.total)}</span></div>
+          <div class="row"><span>Status</span><span>${p.status}</span></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn ghost" id="mClose">Close</button>
+          <button class="btn primary" id="mPrint">Print / Save as PDF</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("mClose").onclick=()=>root.innerHTML="";
+  document.getElementById("mBg").onclick=(e)=>{ if(e.target.id==="mBg") root.innerHTML=""; };
+  document.getElementById("mPrint").onclick=()=>window.print();
+}
+
+/* ============== ADMIN DASHBOARD ============== */
+let adminTab="customers";
+function renderAdmin(app,u){
+  const d=db();
+  if(!adminRdsLoaded && !adminRdsLoading){ loadAdminRds(); }
+  app.innerHTML=`<div class="tabs" id="adminTabs"></div><div id="adminBody"></div>`;
+  const tabs=[["customers","Customers"],["rds","RD Accounts"],["payments","Payments"],["maturity","Maturity Requests"]];
+  const bar=document.getElementById("adminTabs");
+  tabs.forEach(([key,label])=>{
+    const pendingCount = key==="maturity" ? d.maturityRequests.filter(m=>m.status==="PENDING").length : 0;
+    const b=document.createElement("button"); b.textContent=label+(pendingCount?` (${pendingCount})`:""); b.className=adminTab===key?"on":"";
+    b.onclick=()=>{ adminTab=key; render(); };
+    bar.appendChild(b);
+  });
+  const body=document.getElementById("adminBody");
+
+  if(adminTab==="customers"){
+    const customers=d.users.filter(x=>x.role==="customer");
+    body.innerHTML=`
+      <div class="grid3" style="margin-bottom:18px">
+        <div class="stat"><small>Total customers</small><b>${customers.length}</b></div>
+        <div class="stat"><small>Active RDs</small><b>${adminRds.filter(r=>r.status==="ACTIVE").length}</b></div>
+        <div class="stat"><small>Pending approval</small><b>${adminRds.filter(r=>r.status==="PENDING_APPROVAL").length}</b></div>
+      </div>
+      <div class="table-wrap card">
+        <table><thead><tr><th>Name</th><th>Email</th><th>Aadhaar</th><th>RDs</th><th>Status</th><th></th></tr></thead>
+        <tbody>${customers.length?customers.map(c=>`
+          <tr>
+            <td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.adharno)}</td>
+            <td>${adminRds.filter(r=>String(r.userRid)===c.id).length}</td>
+            <td><span class="badge ${c.active===false?'closed':'active'}">${c.active===false?'Inactive':'Active'}</span></td>
+            <td><button class="btn ${c.active===false?'primary':'danger'} sm" data-c="${c.id}">${c.active===false?'Reactivate':'Deactivate'}</button></td>
+          </tr>`).join(""):'<tr><td colspan="6" class="empty">No customers yet.</td></tr>'}</tbody></table>
+      </div>`;
+    body.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{
+      const dd=db(); const c=dd.users.find(x=>x.id===b.dataset.c); c.active=c.active===false?true:false; save(dd); render();
+    });
+  }
+
+  if(adminTab==="rds"){
+    body.innerHTML=`
+      ${adminRdsLoading?'<p class="muted">Loading RD accounts…</p>':""}
+      ${adminRdsError?`<div class="banner bad">${esc(adminRdsError)} — is the backend running?</div>`:""}
+      <div class="chip-row" id="rdFilter"></div>
+      <div class="table-wrap card"><table>
+        <thead><tr><th>Account</th><th>Customer</th><th>Monthly</th><th>Paid</th><th>Maturity</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rdRows"></tbody></table></div>`;
+    const filterBar=document.getElementById("rdFilter");
+    let filter="ALL";
+    const draw=()=>{
+      const rows=adminRds.filter(r=>filter==="ALL"||r.status===filter);
+      document.getElementById("rdRows").innerHTML = rows.length?rows.map(r=>{
+        const cust=d.users.find(x=>x.id===String(r.userRid));
+        const actions = r.status==="PENDING_APPROVAL"
+          ? `<button class="btn primary sm" data-a="${r.id}">Approve</button> <button class="btn danger sm" data-rj="${r.id}">Reject</button>`
+          : "";
+        return `<tr><td>${esc(r.acctNo)}</td><td>${esc(cust?cust.name:"rid "+r.userRid)}</td><td>${inr(r.monthly)}</td><td>${r.installmentsPaid}/${r.tenureMonths}</td><td>${inr(r.maturityAmount)}</td><td><span class="badge ${r.status.toLowerCase().replace('_','-')}">${r.status.replace('_',' ')}</span></td><td>${actions}</td></tr>`;
+      }).join(""):'<tr><td colspan="7" class="empty">No RD accounts.</td></tr>';
+      document.querySelectorAll("#rdRows button[data-a]").forEach(b=>b.onclick=async ()=>{
+        try{ await apiApproveRd(b.dataset.a); await loadAdminRds(); render(); }catch(e){ alert(e.message); }
+      });
+      document.querySelectorAll("#rdRows button[data-rj]").forEach(b=>b.onclick=async ()=>{
+        try{ await apiRejectRd(b.dataset.rj); await loadAdminRds(); render(); }catch(e){ alert(e.message); }
+      });
+    };
+    ["ALL","PENDING_APPROVAL","ACTIVE","REJECTED"].forEach(f=>{
+      const c=document.createElement("button"); c.className="chip"+(f===filter?" on":""); c.textContent=f==="ALL"?"All":f[0]+f.slice(1).toLowerCase().replace('_',' ');
+      c.onclick=()=>{ filter=f; [...filterBar.children].forEach(x=>x.classList.remove("on")); c.classList.add("on"); draw(); };
+      filterBar.appendChild(c);
+    });
+    filterBar.firstChild.classList.add("on");
+    draw();
+  }
+
+  if(adminTab==="payments"){
+    body.innerHTML=`<p class="banner warn">The backend has no payments endpoint yet — this list still only reflects demo payments made in this browser, not real data.</p><div class="table-wrap card"><table>
+      <thead><tr><th>Account</th><th>Customer</th><th>#</th><th>Paid on</th><th>Amount</th><th>Late fee</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>${d.payments.length?d.payments.slice().reverse().map(p=>{
+        const rd=adminRds.find(r=>r.id===p.rdId); const cust=d.users.find(x=>x.id===(rd&&String(rd.userRid)));
+        return `<tr><td>${esc(rd?rd.acctNo:"—")}</td><td>${esc(cust?cust.name:"—")}</td><td>${p.installmentNo}</td><td>${fmtDate(p.paidDate)}</td><td>${inr(p.amount)}</td><td>${inr(p.lateFee)}</td><td>${inr(p.total)}</td><td><span class="badge ${p.status.toLowerCase()}">${p.status}</span></td></tr>`;
+      }).join(""):'<tr><td colspan="8" class="empty">No payments recorded yet.</td></tr>'}</tbody></table></div>`;
+  }
+
+  if(adminTab==="maturity"){
+    const reqs=d.maturityRequests;
+    body.innerHTML=`<p class="banner warn">Maturity requests are still demo-only, matched against the real RD accounts above.</p><div class="table-wrap card"><table>
+      <thead><tr><th>Account</th><th>Customer</th><th>Requested</th><th>Maturity amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>${reqs.length?reqs.slice().reverse().map(m=>{
+        const rd=adminRds.find(r=>r.id===m.rdId); const cust=d.users.find(x=>x.id===(rd&&String(rd.userRid)));
+        return `<tr><td>${esc(rd?rd.acctNo:"—")}</td><td>${esc(cust?cust.name:"—")}</td><td>${fmtDate(m.requestedDate)}</td><td>${inr(rd?rd.maturityAmount:0)}</td>
+          <td><span class="badge ${m.status.toLowerCase()}">${m.status}</span></td>
+          <td>${m.status==="PENDING"?`<button class="btn primary sm" data-a="${m.id}">Approve</button> <button class="btn danger sm" data-r="${m.id}">Reject</button>`:""}</td></tr>`;
+      }).join(""):'<tr><td colspan="6" class="empty">No maturity requests yet.</td></tr>'}</tbody></table></div>`;
+    body.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{
+      const dd=db(); const m=dd.maturityRequests.find(x=>x.id===b.dataset.a); m.status="APPROVED";
+      const rd=backendRds.find(r=>r.id===m.rdId) || adminRds.find(r=>r.id===m.rdId);
+      if(rd) rd.status="CLOSED";
+      save(dd);
+      if(rd) addNotification(dd,String(rd.userRid),`Your RD ${rd.acctNo} matured. Payout of ${inr(rd.maturityAmount)} processed and the account is now closed.`);
+      render();
+    });
+    body.querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>{
+      const dd=db(); const m=dd.maturityRequests.find(x=>x.id===b.dataset.r); m.status="REJECTED";
+      const rd=adminRds.find(r=>r.id===m.rdId);
+      save(dd);
+      if(rd) addNotification(dd,String(rd.userRid),`Your maturity request for ${rd.acctNo} was rejected. Please contact support or submit again.`);
+      render();
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>

@@ -323,7 +323,7 @@ The following credentials are provided for demonstration purposes:
 ### 2. register
 ![Login Page](register.png)
 
-### 3. Customer Login
+### 3. login page
 ![Login Page](login.png)
 
 ### 4. Admin Dashboard
@@ -332,10 +332,10 @@ The following credentials are provided for demonstration purposes:
 ### 5. Customer Dashboard
 ![Customer Dashboard](customer-dashboard.png)
 
-### 5. rd account
+### 6. rd account
 ![Customer Dashboard](rd-account.png)
 
-### 5. Passbook
+### 7. Passbook
 ![Passbook](passbook.png)
 
 ---

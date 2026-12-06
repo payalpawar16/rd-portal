@@ -317,39 +317,25 @@ The following credentials are provided for demonstration purposes:
 
 ## 📸 Project Screenshots
 
-
 ### 1. Home Page
+![Home Page](Home.png)
 
-![Home Page](ss/home.png)
-
-### 2. Customer Registration
-
-![Registration Page](screenshots/register.png)
+### 2. register
+![Login Page](register.png)
 
 ### 3. Customer Login
+![Login Page](login.png)
 
-![Login Page](screenshots/login.png)
+### 4. Admin Dashboard
+![Admin Dashboard](admin.png)
 
-### 4. Customer Dashboard
+### 5. Customer Dashboard
+![Customer Dashboard](customer-dashboard.png)
 
-![Customer Dashboard](screenshots/customer-dashboard.png)
+### 5. rd account
+![Customer Dashboard](rd-account.png)
 
-### 5. Admin Dashboard
-
-![Admin Dashboard](screenshots/admin-dashboard.png)
-
-### 6. RD Account Management
-
-![RD Account Management](screenshots/rd-management.png)
-
-### 7. Payment and Passbook
-
-![Payment and Passbook](screenshots/passbook.png)
-
-### 8. Payment Receipt
-
-![Payment Receipt](screenshots/receipt.png)
-
-*Replace these image paths with your actual screenshot filenames.*
+### 5. Passbook
+![Passbook](passbook.png)
 
 ---

@@ -6,25 +6,7 @@ SmartRD is a full-stack web application designed to simplify and digitize the ma
 
 The system includes an admin approval workflow to review RD account requests and maturity requests before processing them.
 
----
 
-## 📌 Table of Contents
-
-- [Project Overview](#-project-overview)
-- [Problem Statement](#-problem-statement)
-- [Proposed Solution](#-proposed-solution)
-- [Application Workflow](#-application-workflow)
-- [Key Features](#-key-features)
-- [RD Calculation Formula](#-rd-calculation-formula)
-- [Business Rules](#-business-rules)
-- [Technology Stack](#-technology-stack)
-- [Project Structure](#-project-structure)
-- [Installation and Setup](#-installation-and-setup)
-- [Demo Admin Login](#-demo-admin-login)
-- [Project Screenshots](#-project-screenshots)
-- [Future Enhancements](#-future-enhancements)
-
----
 
 ## 🎯 Project Overview
 
@@ -265,28 +247,6 @@ rd-portal/
     ├── CustomerDashboard.jsx
     ├── AdminDashboard.jsx
     └── Receipt.jsx
-```
-
-### File Description
-
-| File | Description |
-|---|---|
-| `main.jsx` | Application entry point |
-| `App.jsx` | Main layout, navigation and route guards |
-| `App.css` | Application styling |
-| `api.js` | Backend API calls and RD calculation helpers |
-| `store.js` | Browser-based demo data and session handling |
-| `Home.jsx` | Landing page and RD calculator |
-| `RegisterPage.jsx` | Customer registration |
-| `LoginPage.jsx` | Customer login |
-| `AdminLoginPage.jsx` | Admin login |
-| `CustomerDashboard.jsx` | Customer dashboard and RD management |
-| `AdminDashboard.jsx` | Admin management dashboard |
-| `Receipt.jsx` | Printable payment receipt |
-
-*Note: The above structure represents the supplied frontend files. Add your actual Spring Boot backend folder structure separately when documenting the complete repository.*
-
----
 
 ## ⚙️ Installation and Setup
 
@@ -353,9 +313,7 @@ The following credentials are provided for demonstration purposes:
 | Email | admin@rd.com |
 | Password | admin123 |
 
-**Note:** These are demo credentials. Change them before deploying the application publicly. Do not use real passwords or expose production credentials in GitHub.
 
----
 
 ## 📸 Project Screenshots
 
@@ -396,39 +354,3 @@ Add your actual application screenshots in the `screenshots/` folder.
 *Replace these image paths with your actual screenshot filenames.*
 
 ---
-
-## 🔮 Future Enhancements
-
-- Online payment gateway integration.
-- Email and SMS notifications.
-- Enhanced authentication and authorization.
-- Secure JWT-based authentication.
-- Loan application and approval module.
-- Loan repayment tracking.
-- Downloadable monthly statements.
-- Advanced analytics and financial reports.
-- Deployment on a cloud platform.
-
----
-
-## 👩‍💻 Project Information
-
-**Project Name:** SmartRD – Recurring Deposit Management System
-
-**Project Type:** Full-Stack Web Application
-
-**Frontend:** React.js + Vite
-
-**Backend:** Java 21 + Spring Boot
-
-**Database:** PostgreSQL
-
-**Version:** 1.0
-
----
-
-## ⭐ Support
-
-If you find this project useful or interesting, please consider giving the repository a ⭐ on GitHub.
-
-**SmartRD – Making Recurring Deposit Management Digital, Simple and Transparent!** 💰

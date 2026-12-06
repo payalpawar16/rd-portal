@@ -1,107 +1,434 @@
-💰 SmartRD – Recurring Deposit Management System
+# 💰 SmartRD – Recurring Deposit Management System
 
-A full-stack web application for managing Recurring Deposit (RD) accounts, built with Spring Boot (backend) and React + Vite (frontend).
+**A Full-Stack Web Application for Digital Recurring Deposit Management**
 
-Customers register, open RD accounts and track their installments and late fees. Admins review each RD request and approve or reject it before it becomes active.
+SmartRD is a full-stack web application designed to simplify and digitize the management of Recurring Deposit (RD) accounts. It allows customers to register, create RD accounts, track monthly installments, monitor late fees, and view their digital passbook.
 
-🎯 Problem Statement
+The system includes an admin approval workflow to review RD account requests and maturity requests before processing them.
 
-Many small savers keep a regular saving habit but find it hard to get bank loans, because banks ask for salary slips, credit history or collateral. Informal RD schemes help, but they often run on paper notebooks, so savers cannot verify their progress or fines, and calculations are done by hand.
+---
 
-SmartRD digitizes this process with a fixed monthly deposit, automatic interest and late-fee calculation, a digital passbook and an admin approval step.
+## 📌 Table of Contents
 
-Application flow
-Register / Log in
-      │
-      ▼
-Create RD  ──►  status = PENDING_APPROVAL
-      │
-      ▼
-Admin reviews
-      │
- ┌────┴─────┐
- ▼          ▼
-Approve   Reject
- │          │
- ▼          ▼
-ACTIVE    REJECTED
- │
- ▼
-Pay monthly installments (late fee if past the due date)
- │
- ▼
-All installments paid ──► Maturity request ──► Admin approves ──► Payout, RD closed
+- [Project Overview](#-project-overview)
+- [Problem Statement](#-problem-statement)
+- [Proposed Solution](#-proposed-solution)
+- [Application Workflow](#-application-workflow)
+- [Key Features](#-key-features)
+- [RD Calculation Formula](#-rd-calculation-formula)
+- [Business Rules](#-business-rules)
+- [Technology Stack](#-technology-stack)
+- [Project Structure](#-project-structure)
+- [Installation and Setup](#-installation-and-setup)
+- [Demo Admin Login](#-demo-admin-login)
+- [Project Screenshots](#-project-screenshots)
+- [Future Enhancements](#-future-enhancements)
 
-Folder structure
+---
 
+## 🎯 Project Overview
+
+SmartRD provides a digital platform for managing recurring deposits efficiently. Customers can open RD accounts, deposit a fixed amount every month, monitor their payment history, and calculate their expected maturity amount.
+
+Administrators can manage customers, review RD applications, approve or reject requests, monitor payments, and process maturity requests.
+
+The application aims to make recurring deposit management more transparent, accessible, and convenient.
+
+## ❗ Problem Statement
+
+Many small savers maintain regular saving habits but face difficulties accessing formal financial services. Traditional and informal RD schemes often depend on paper-based records and manual calculations.
+
+This creates several problems:
+
+- Difficulty tracking monthly installments.
+- Lack of transparency in interest calculations.
+- Manual calculation of late payment penalties.
+- Risk of losing or misplacing payment records.
+- No centralized system for managing RD accounts.
+- Limited visibility into account maturity and payment status.
+
+## 💡 Proposed Solution
+
+SmartRD provides a digital solution to these problems through:
+
+- Online customer registration and login.
+- Digital RD account creation.
+- Admin approval and rejection of RD applications.
+- Automatic interest and late-fee calculations.
+- Monthly installment tracking.
+- Digital passbook and payment receipts.
+- Maturity request management.
+- Separate customer and admin dashboards.
+
+## 🔄 Application Workflow
+
+### RD Account Management
+
+1. Customer registers or logs in.
+2. Customer creates an RD account.
+3. The account receives `PENDING_APPROVAL` status.
+4. Admin reviews the RD application.
+5. Admin approves or rejects the request.
+6. Approved accounts become `ACTIVE`.
+7. Customers pay monthly installments.
+8. Late fees are calculated for overdue installments.
+
+### RD Maturity Process
+
+1. Customer completes all required installments.
+2. Customer submits a maturity request.
+3. Admin reviews the maturity request.
+4. Admin approves the request.
+5. Maturity payout is processed and the RD account is closed.
+
+```text
+          Customer Registration
+                    |
+                    v
+                Login
+                    |
+                    v
+                Create RD
+                    |
+                    v
+           PENDING_APPROVAL
+                    |
+                    v
+              Admin Review
+                    |
+             +------+------+
+             |             |
+             v             v
+          APPROVE        REJECT
+             |             |
+             v             v
+           ACTIVE        REJECTED
+             |
+             v
+      Monthly Installments
+             |
+             v
+      Late Fee Calculation
+             |
+             v
+      All Installments Paid
+             |
+             v
+       Maturity Request
+             |
+             v
+         Admin Approval
+             |
+             v
+       Payout and Closure
+```
+
+## ✨ Key Features
+
+### 👤 Customer Module
+
+- Customer registration and login.
+- Customer dashboard.
+- Create new RD accounts.
+- View RD account details.
+- Track account approval status.
+- Monitor monthly installments.
+- View payment history.
+- Digital passbook.
+- Payment receipt generation.
+- Notifications.
+
+### 🛡️ Admin Module
+
+- Admin login.
+- Admin dashboard.
+- View and manage customers.
+- View RD account requests.
+- Approve or reject RD applications.
+- Monitor customer payments.
+- View maturity requests.
+- Approve maturity requests.
+
+### 🧮 RD Calculation Module
+
+- Monthly deposit calculation.
+- Interest calculation.
+- Maturity amount calculation.
+- Automatic late-fee calculation.
+- RD maturity tracking.
+
+---
+
+## 🧮 RD Calculation Formula
+
+SmartRD uses the following formula to calculate the estimated RD interest and maturity amount.
+
+**1. Total Deposit**
+
+Total Deposit = Monthly Deposit × Number of Months
+
+**2. Interest Calculation**
+
+Interest = Monthly Deposit × Months × (Months + 1) / 2 × (Rate / 1200)
+
+**3. Maturity Amount**
+
+Maturity Amount = Total Deposit + Interest
+
+### Example Calculation
+
+| Parameter | Value |
+|---|---:|
+| Monthly Deposit | ₹2,000 |
+| Tenure | 12 Months |
+| Annual Interest Rate | 6.5% |
+| Total Deposit | ₹24,000 |
+| Estimated Interest | ₹845 |
+| **Maturity Amount** | **₹24,845** |
+
+*Note: This is the project's simplified RD calculation formula. Actual bank RD interest calculations may differ.*
+
+## 📋 Business Rules
+
+| Rule | Description |
+|---|---|
+| Minimum Tenure | 12 months |
+| Late Fee | ₹50 per day after the due date |
+| Account Closure | No premature closure |
+| RD Approval | Admin approval required |
+| Maturity | All installments must be paid |
+| Maturity Payout | Admin approval required |
+
+### 🚀 Planned Loan Feature
+
+The following loan facility is planned for future implementation:
+
+- Loan eligibility after 6 months.
+- Two guarantors required.
+- Maximum loan amount up to 10 times the monthly RD installment.
+
+---
+
+## 🛠️ Technology Stack
+
+### Frontend
+
+- React.js
+- Vite
+- JavaScript
+- HTML5
+- CSS3
+
+### Backend
+
+- Java 21
+- Spring Boot
+- Spring Data JPA
+- Hibernate
+- RESTful APIs
+
+### Database
+
+- PostgreSQL
+
+### Development Tools
+
+- Spring Tool Suite / Eclipse
+- Visual Studio Code
+- Git
+- GitHub
+- Postman
+
+---
+
+## 📁 Project Structure
+
+### Frontend – React + Vite
+
+```text
 rd-portal/
+│
 ├── index.html
 ├── package.json
 ├── vite.config.js
+│
 └── src/
-    ├── main.jsx                 # app entry point
-    ├── App.jsx                  # layout, top navigation, hash routing, route guards
-    ├── App.css                  # all styling
-    ├── api.js                   # backend calls and RD calculation helpers
-    ├── store.js                 # browser-only demo data and session handling
-    ├── Home.jsx                 # landing page and RD calculator
-    ├── RegisterPage.jsx         # customer registration
-    ├── LoginPage.jsx            # customer login
-    ├── AdminLoginPage.jsx       # admin login (demo credentials)
-    ├── CustomerDashboard.jsx    # Overview, Create RD, My RDs, Passbook, Notifications
-    ├── AdminDashboard.jsx       # Customers, RD Accounts, Payments, Maturity Requests
-    └── Receipt.jsx              # printable payment receipt
+    ├── main.jsx
+    ├── App.jsx
+    ├── App.css
+    ├── api.js
+    ├── store.js
+    ├── Home.jsx
+    ├── RegisterPage.jsx
+    ├── LoginPage.jsx
+    ├── AdminLoginPage.jsx
+    ├── CustomerDashboard.jsx
+    ├── AdminDashboard.jsx
+    └── Receipt.jsx
+```
 
-    🧮 RD Formula
-Total deposit   = monthly × months
-Interest        = monthly × months × (months + 1) / 2 × (rate / 1200)
-Maturity amount = total deposit + interest
+### File Description
 
-Example: ₹2,000 per month for 12 months at 6.5% gives ₹24,000 deposit + ₹845 interest = ₹24,845.
+| File | Description |
+|---|---|
+| `main.jsx` | Application entry point |
+| `App.jsx` | Main layout, navigation and route guards |
+| `App.css` | Application styling |
+| `api.js` | Backend API calls and RD calculation helpers |
+| `store.js` | Browser-based demo data and session handling |
+| `Home.jsx` | Landing page and RD calculator |
+| `RegisterPage.jsx` | Customer registration |
+| `LoginPage.jsx` | Customer login |
+| `AdminLoginPage.jsx` | Admin login |
+| `CustomerDashboard.jsx` | Customer dashboard and RD management |
+| `AdminDashboard.jsx` | Admin management dashboard |
+| `Receipt.jsx` | Printable payment receipt |
 
-Business Rules
-Minimum tenure: 12 months
-Late fee: ₹50 per day after the due date
-No closing in between
-Loan (planned): after 6 months, with 2 guarantors, up to 10× the monthly amount
+*Note: The above structure represents the supplied frontend files. Add your actual Spring Boot backend folder structure separately when documenting the complete repository.*
 
-🛠 Technical Stack
+---
 
-Frontend
+## ⚙️ Installation and Setup
 
-React.js (Vite)
-JavaScript, HTML5, CSS3
+### Prerequisites
 
-Backend
+Make sure the following software is installed:
 
-Spring Boot (Java 21)
-Spring Data JPA, Hibernate
-RESTful APIs
+- Node.js and npm
+- Java JDK 21
+- Spring Boot
+- PostgreSQL
+- VS Code or Spring Tool Suite
 
-Database
+### 1. Clone the Repository
 
-PostgreSQL
+```bash
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+```
 
-Tools
+### 2. Navigate to the Frontend Folder
 
-Spring Tool Suite / Eclipse
-VS Code
-Git & GitHub
-Postman
-
-
-Frontend Setup (React + Vite)
-bash
+```bash
 cd rd-portal
+```
+
+### 3. Install Dependencies
+
+```bash
 npm install
+```
+
+### 4. Start the Frontend Application
+
+```bash
 npm run dev
+```
 
-🔑 Demo Admin Login
-Email:    admin@rd.com
-Password: admin123
+### 5. Open the Application
 
-👨‍💻 Author
+Open the following URL in your browser:
 
-Your Name GitHub: https://github.com/payalpawar16
+```text
+http://localhost:5173/
+```
 
-⭐ If you like this project, give it a star!
+### 6. Backend Setup
+
+1. Open the Spring Boot backend project in Spring Tool Suite or Eclipse.
+2. Configure the PostgreSQL database connection.
+3. Update database credentials in the application configuration.
+4. Install Maven dependencies.
+5. Run the Spring Boot application.
+
+*Ensure that the frontend API configuration points to your running backend server.*
+
+---
+
+## 🔑 Demo Admin Login
+
+The following credentials are provided for demonstration purposes:
+
+| Field | Value |
+|---|---|
+| Email | admin@rd.com |
+| Password | admin123 |
+
+**Note:** These are demo credentials. Change them before deploying the application publicly. Do not use real passwords or expose production credentials in GitHub.
+
+---
+
+## 📸 Project Screenshots
+
+Add your actual application screenshots in the `screenshots/` folder.
+
+### 1. Home Page
+
+![Home Page](screenshots/home.png)
+
+### 2. Customer Registration
+
+![Registration Page](screenshots/register.png)
+
+### 3. Customer Login
+
+![Login Page](screenshots/login.png)
+
+### 4. Customer Dashboard
+
+![Customer Dashboard](screenshots/customer-dashboard.png)
+
+### 5. Admin Dashboard
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### 6. RD Account Management
+
+![RD Account Management](screenshots/rd-management.png)
+
+### 7. Payment and Passbook
+
+![Payment and Passbook](screenshots/passbook.png)
+
+### 8. Payment Receipt
+
+![Payment Receipt](screenshots/receipt.png)
+
+*Replace these image paths with your actual screenshot filenames.*
+
+---
+
+## 🔮 Future Enhancements
+
+- Online payment gateway integration.
+- Email and SMS notifications.
+- Enhanced authentication and authorization.
+- Secure JWT-based authentication.
+- Loan application and approval module.
+- Loan repayment tracking.
+- Downloadable monthly statements.
+- Advanced analytics and financial reports.
+- Deployment on a cloud platform.
+
+---
+
+## 👩‍💻 Project Information
+
+**Project Name:** SmartRD – Recurring Deposit Management System
+
+**Project Type:** Full-Stack Web Application
+
+**Frontend:** React.js + Vite
+
+**Backend:** Java 21 + Spring Boot
+
+**Database:** PostgreSQL
+
+**Version:** 1.0
+
+---
+
+## ⭐ Support
+
+If you find this project useful or interesting, please consider giving the repository a ⭐ on GitHub.
+
+**SmartRD – Making Recurring Deposit Management Digital, Simple and Transparent!** 💰

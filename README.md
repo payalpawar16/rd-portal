@@ -317,11 +317,10 @@ The following credentials are provided for demonstration purposes:
 
 ## 📸 Project Screenshots
 
-Add your actual application screenshots in the `screenshots/` folder.
 
 ### 1. Home Page
 
-![Home Page](screenshots/home.png)
+![Home Page](ss/home.png)
 
 ### 2. Customer Registration
 

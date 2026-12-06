@@ -321,7 +321,7 @@ The following credentials are provided for demonstration purposes:
 ![Home Page](Home.png)
 
 ### 2. register
-![Login Page](register.png)
+![Login Page](rgister.png)
 
 ### 3. login page
 ![Login Page](login.png)
